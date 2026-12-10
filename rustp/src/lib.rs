@@ -20,7 +20,7 @@ struct Simulation{
 }
 
 #[pymethods]
-impl Simulation{
+impl Population{
     #[new]
     pub(crate) fn new() -> Self{
         Self{
@@ -48,14 +48,16 @@ impl Simulation{
 
         
     }
-    fn create_simulation(&mut self , units_quantity: i32 ,weights_set : Vec<Vec<Vec<f64>>> , bias : Vec<Vec<f64>> , start_angle: f64){
-        self.units = Vec::with_capacity(10_000);
+    fn create_unit(&mut self , weights_set : Vec<Vec<Vec<f64>>> , bias : Vec<Vec<f64>> ){
+
         let mut unit = Unit::new();
         let weights_new =  weights_set.clone();
         let bias_new = bias.clone();
         unit.nn.init_network(weights_new.into_iter().zip(bias_new).collect());
         self.units.push(unit);
-        for _ in 0.. units_quantity-1{
+
+    }
+    fn create_changed_unit(&mut self , weights_set : Vec<Vec<Vec<f64>>> , bias : Vec<Vec<f64>>) {
             let mut rng: SmallRng = rand::make_rng();
             let mut unit = Unit::new();
             let mut weights_new =  weights_set.clone();
@@ -73,7 +75,19 @@ impl Simulation{
                 }
             }
             unit.nn.init_network(weights_new.into_iter().zip(bias_new).collect());
-            self.units.push(unit);
+            return unit;
+
+    }
+    fn create_population(&mut self , units_quantity: i32 ,weights_set : Vec<Vec<Vec<f64>>> , bias : Vec<Vec<f64>> , start_angle: f64){
+        
+
+        self.units = Vec::with_capacity(10_000);
+        self.units.push(self.create_unit(weights_set , bias));
+
+
+        for _ in 0.. units_quantity-1{
+
+            self.units.push(self.create_changed_unit(weights_set , bias));
         }
     }
 
