@@ -1,7 +1,3 @@
-use std::{f64, result, vec};
-
-use rand::RngExt;
-use rand::rngs::SmallRng;
 
 // Env1ce : neuron variables
 struct Neuron{
@@ -140,7 +136,7 @@ impl NeuronNetwork{
     }
     // 
     // Env1ce : putting data in vector for perceptron
-    pub (crate)fn set_data_vector(&mut self){
+    pub (crate)fn set_data_vector(&mut self , variables : Vec<f64>){
         self.incoming_data.clear();
         for var in variables{
             self.incoming_data.push(var);
@@ -149,8 +145,8 @@ impl NeuronNetwork{
     }
     //
     // Env1ce : calculate action by incoming data and weights
-    pub (crate)fn calculate_action(&mut self) ->f64{
-        self.set_data_vector();
+    pub (crate)fn calculate_action(&mut self , data : Vec<f64>) ->f64{
+        self.set_data_vector(data);
         let mut data = self.incoming_data.clone();
         for layer in self.perceptron.iter_mut(){
             data = layer.calculate_z(&data);
