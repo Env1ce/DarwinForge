@@ -1,4 +1,3 @@
-
 struct Unit{
 
     score: ScoreSystem,
@@ -14,14 +13,7 @@ impl Unit{
 
             }
     }
-    fn step(&mut self , data :Vec<f64>){
-
-
-        self.nn.set_data_vector(data);
-
-        self.score.check_situation(&mut self.cart, &mut self.pole);
-        self.score.calculate_score();
-
-        
+    fn step(&mut self , data :Vec<f64>) -> Vec<f64>{
+        return self.nn.calculate_action(data)
     }
 }
