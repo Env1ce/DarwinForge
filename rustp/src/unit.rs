@@ -1,19 +1,21 @@
-struct Unit{
+use crate::network::NeuronNetwork;
 
-    score: ScoreSystem,
-    nn : NeuronNetwork,
+pub(crate) struct Unit{
+
+    pub(crate) score: f64,
+    pub(crate) nn : NeuronNetwork,
    
 }
 
 impl Unit{
-    fn new() -> Self {
+    pub(crate)fn new() -> Self {
         Self { 
-               score:ScoreSystem::new(),
+               score:0.0,
                nn:NeuronNetwork::new(),
 
             }
     }
-    fn step(&mut self , data :Vec<f64>) -> Vec<f64>{
+    pub(crate)fn step(&mut self , data :Vec<f64>) -> Vec<f64>{
         return self.nn.calculate_action(data)
     }
 }
