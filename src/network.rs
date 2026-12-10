@@ -145,13 +145,13 @@ impl NeuronNetwork{
     }
     //
     // Env1ce : calculate action by incoming data and weights
-    pub (crate)fn calculate_action(&mut self , data : Vec<f64>) ->f64{
+    pub (crate)fn calculate_action(&mut self , data : Vec<f64>) ->Vec<f64>{
         self.set_data_vector(data);
         let mut data = self.incoming_data.clone();
         for layer in self.perceptron.iter_mut(){
             data = layer.calculate_z(&data);
         }
-        return data[0];
+        return data;
     }
     //
     // Env1ce : return network data if we need weights and bias
