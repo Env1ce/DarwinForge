@@ -10,9 +10,9 @@ pub unsafe extern "C" fn population_init() -> *mut Population{
 
 }
 #[unsafe(no_mangle)]
-pub unsafe fn destroy_population(popex : *mut Population) -> Result<() , PopulationError>{
+pub unsafe fn destroy_population(popex : *mut Population) -> Result<() , DarwinError>{
     if popex.is_null(){
-        return Err(PopulationError::NullPointer);
+        return Err(DarwinError::NullPointer);
     }
     let pop = unsafe {Box::from_raw(popex)};
 
@@ -22,8 +22,6 @@ pub unsafe fn destroy_population(popex : *mut Population) -> Result<() , Populat
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn population_destroy(ptr: *mut Population) -> i32 {
     let res =unsafe{ destroy_population(ptr)};
-    match res{
-        Ok(())=> 0,
-        Err(PopulationError::NullPointer) => -1
-    }
+    handle_result(res, |_|())
+
 }
