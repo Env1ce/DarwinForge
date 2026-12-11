@@ -5,20 +5,74 @@ import ctypes
 from pathlib import Path
 current_file = Path(__file__).resolve()
 project_root = current_file.parent.parent
-dllpath = project_root / "rustp" / "target" / "release" / "darwinforge.dll"
+dllpath = project_root / "core" / "target" / "release" / "darwinforge.dll"
 df = ctypes.CDLL(str(dllpath))
-data = [1.5, 2.0, 3.5]
+"""data = [1.5, 2.0, 3.5]
 output = [0 , 0 , 0]
 array = (ctypes.c_double * len(data))(*data)
 outarr = (ctypes.c_double * len(output))(*output)
 
-df.df_test.argtypes = [ctypes.POINTER(ctypes.c_double), ctypes.c_size_t]
-df.df_test.restype = ctypes.c_double
-print(df.df_test(array , len(data) , outarr , len(output)))
+df.df_test.argtypes = [ctypes.POINTER(ctypes.c_double), ctypes.c_size_t , ctypes.POINTER(ctypes.c_double), ctypes.c_size_t]
+df.df_test.restype = None
+df.df_test(array , len(data) , outarr , len(output))"""
+df.population_init.argtypes = []
+df.population_init.restype = ctypes.c_void_p
+population = df.population_init()
+
+
+population = df.population_init()
+print(hex(population))
+
+
+
+
 
 pygame.init()
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 screen = pygame.display.set_mode((800 , 600))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 pygame.display.set_caption("DarwinForge Sandbox")

@@ -1,23 +1,16 @@
 
-
 use rand::RngExt;
 use rand::rngs::SmallRng;
-use pyo3::prelude::*;
-mod ffi;
-mod storage;
-mod network;
-mod unit;
-use unit::Unit;
+
+use crate::unit::Unit;
 
 
-
-#[pyclass]
-struct Population{
+pub(crate) struct Population{
     units : Vec<Unit>,
 
 }
 impl Population {
-    fn create_unit(weights_set : &Vec<Vec<Vec<f64>>> , bias : &Vec<Vec<f64>> ) -> Unit{
+    pub(crate) fn create_unit(weights_set : &Vec<Vec<Vec<f64>>> , bias : &Vec<Vec<f64>> ) -> Unit{
 
         let mut unit = Unit::new();
         let weights_new =  weights_set.clone();
@@ -27,7 +20,7 @@ impl Population {
 
     }
     
-    fn create_changed_unit(weights_set : &Vec<Vec<Vec<f64>>> , bias : &Vec<Vec<f64>>) -> Unit {
+    pub(crate) fn create_changed_unit(weights_set : &Vec<Vec<Vec<f64>>> , bias : &Vec<Vec<f64>>) -> Unit {
             let mut rng: SmallRng = rand::make_rng();
             let mut unit = Unit::new();
             let mut weights_new =  weights_set.clone();
@@ -49,9 +42,9 @@ impl Population {
 
     }
 }
-#[pymethods]
+
 impl Population{
-    #[new]
+    
     pub(crate) fn new() -> Self{
         Self{
             units : Vec::new()
@@ -106,35 +99,10 @@ impl Population{
     }
     pub(crate)fn step(&mut self, data : Vec<f64>){
 
-        for (index , unit) in &mut self.units.iter_mut().enumerate(){
+        for unit in &mut self.units.iter_mut(){
             unit.step(data.clone());            
         }
     } 
         
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#[pymodule]
-fn rust_module(py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add_class::<Population>()?;
-
-    
-
-    Ok(())
-}
-
-
