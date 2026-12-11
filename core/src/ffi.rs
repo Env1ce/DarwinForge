@@ -10,7 +10,7 @@ pub unsafe extern "C" fn population_init() -> *mut Population{
 
 }
 #[unsafe(no_mangle)]
-pub unsafe fn destroy_poypulation(popex : *mut Population) -> Result<() , PopulationError>{
+pub unsafe fn destroy_population(popex : *mut Population) -> Result<() , PopulationError>{
     if popex.is_null(){
         return Err(PopulationError::NullPointer);
     }
@@ -21,5 +21,9 @@ pub unsafe fn destroy_poypulation(popex : *mut Population) -> Result<() , Popula
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn population_destroy(ptr: *mut Population) -> i32 {
-
+    let res =unsafe{ destroy_population(ptr)};
+    match res{
+        Ok(())=> 0,
+        Err(PopulationError::NullPointer) => -1
+    }
 }
