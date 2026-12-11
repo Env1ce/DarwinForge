@@ -1,15 +1,13 @@
 
-use pyo3::types::tuple;
+
 use rand::RngExt;
 use rand::rngs::SmallRng;
 use pyo3::prelude::*;
-use pyo3::wrap_pyfunction;
-
+mod ffi;
+mod storage;
 mod network;
 mod unit;
 use unit::Unit;
-use network::NeuronNetwork;
-
 
 
 
@@ -19,7 +17,7 @@ struct Population{
 
 }
 impl Population {
-    fn create_unit(weights_set : Vec<Vec<Vec<f64>>> , bias : Vec<Vec<f64>> ) -> Unit{
+    fn create_unit(weights_set : &Vec<Vec<Vec<f64>>> , bias : &Vec<Vec<f64>> ) -> Unit{
 
         let mut unit = Unit::new();
         let weights_new =  weights_set.clone();
@@ -29,7 +27,7 @@ impl Population {
 
     }
     
-    fn create_changed_unit(weights_set : Vec<Vec<Vec<f64>>> , bias : Vec<Vec<f64>>) -> Unit {
+    fn create_changed_unit(weights_set : &Vec<Vec<Vec<f64>>> , bias : &Vec<Vec<f64>>) -> Unit {
             let mut rng: SmallRng = rand::make_rng();
             let mut unit = Unit::new();
             let mut weights_new =  weights_set.clone();
@@ -81,16 +79,18 @@ impl Population{
         
     }
     
-    fn create_population(&mut self , units_quantity: i32 ,weights_set : Vec<Vec<Vec<f64>>> , bias : Vec<Vec<f64>> , start_angle: f64){
+    fn create_population(&mut self , units_quantity: usize ,weights_set : Vec<Vec<Vec<f64>>> , bias : Vec<Vec<f64>>){
         
-
-        self.units = Vec::with_capacity(10_000);
-        self.units.push(Self::create_unit(weights_set.clone() , bias.clone()));
+        if units_quantity <= 0{
+            panic!("Units quantity cant be 0.")
+        }
+        self.units = Vec::with_capacity(units_quantity);
+        self.units.push(Self::create_unit(&weights_set , &bias));
 
 
         for _ in 0.. units_quantity-1{
 
-            self.units.push(Self::create_changed_unit(weights_set.clone() , bias.clone()));
+            self.units.push(Self::create_changed_unit(&weights_set , &bias));
         }
     }
 

@@ -25,11 +25,8 @@ impl Neuron{
     fn set_neuron(&mut self , weights : Vec<f64> ,bias: f64){
 
         self.b = bias;
-        self.weights_list.clear();
-        for weight in weights{
-            self.weights_list.push(weight);
-        }
-    
+        self.weights_list = weights;
+
     }
     //
     // Env1ce : calculate neuron by data weights and increases or decreases by bias
@@ -54,8 +51,7 @@ impl Neuron{
 // Env1ce : layer data
 struct Layer{
     layer   : Vec<Neuron>,
-    weights : Vec<Vec<f64>>,
-
+    result  : Vec<f64>
 }
 // Env1ce : layer initialization and functions
 impl Layer{
@@ -65,37 +61,31 @@ impl Layer{
         Self
         {
             layer  : Vec::new(),
-            weights: Vec::new(),
-           
+            result : Vec::new(),
+            
         }
 
     }
     // Env1ce : setting neuro's weights in layer
-    fn set_layer_weights(&mut self , weights : Vec<Vec<f64>> ,  ){
-        self.weights.clear();
-        for weight in weights{
-            self.weights.push(weight);
-        }
-    }
+
     // Env1ce : filling layer with neurons n-quantity
-    fn fill_layer(&mut self , neuron_quantity : i32 ,bias : Vec<f64>){
-        for i  in 0..neuron_quantity{
+    fn fill_layer(&mut self , weights : Vec<Vec<f64>> ,bias : Vec<f64>){
+        for (w , b) in weights.into_iter().zip(bias){
             let mut neuron = Neuron::new();
 
-            neuron.set_neuron(self.weights[i as usize].clone() , bias[i as usize]);
+            neuron.set_neuron(w , b);
             
             self.layer.push(neuron);
         }
     }
     // Env1ce : layer result
-    fn calculate_z(&mut self , layer_data : &[f64]) -> Vec<f64>{
+    fn calculate_z(&mut self, layer_data: &[f64], result: &mut Vec<f64>){
         
-        let mut results: Vec<f64> = Vec::new();
+        result.clear();
         for neuron in self.layer.iter_mut() {
             let neuron_copy = neuron.calculate_vector(layer_data);
-            results.push(neuron_copy);
+            result.push(neuron_copy);
         }
-        return results;
     }
 }
 //
@@ -105,7 +95,7 @@ pub(crate) struct NeuronNetwork{
     // Setting neuron weights
     perceptron : Vec<Layer>,
     network_data : Vec<(Vec<Vec<f64>> , Vec<f64>)>,
-    incoming_data : Vec<f64>,
+    buffer : Vec<f64>,
 
 }
 //
@@ -116,40 +106,46 @@ impl NeuronNetwork{
         {   
 
             perceptron : Vec::new(),
-            network_data : Vec::new(),
-            incoming_data : Vec::new()
+            network_data : Vec::new(), 
+            buffer : Vec::new(),
+
         }
     }
     //
     // Env1ce : initializate 1 perceptron
     pub (crate)fn init_network(&mut self , network_data : Vec<(Vec<Vec<f64>> , Vec<f64>)>){
+        if network_data.is_empty() {
+            panic!("Network is empty.")
+        }
+        for (weights, bias) in &network_data {
+            if weights.is_empty(){
+                panic!("Network is empty.")
+            }
+            if weights.len() != bias.len(){
+                panic!("Weights quantity does not match bias quantity.")
+            }
+        }
         self.perceptron.clear();
-        self.network_data.clear();
+
         self.network_data = network_data.clone();
         for (weights , bias) in network_data{
             let mut layer = Layer::new();
-            layer.set_layer_weights(weights);
-            layer.fill_layer(bias.len() as i32, bias);
-            self.perceptron.push(layer);
-        }
 
-    }
-    // 
-    // Env1ce : putting data in vector for perceptron
-    pub (crate)fn set_data_vector(&mut self , variables : Vec<f64>){
-        self.incoming_data.clear();
-        for var in variables{
-            self.incoming_data.push(var);
+            layer.fill_layer(weights , bias);
+            self.perceptron.push(layer);
         }
 
     }
     //
     // Env1ce : calculate action by incoming data and weights
     pub (crate)fn calculate_action(&mut self , data : Vec<f64>) ->Vec<f64>{
-        self.set_data_vector(data);
-        let mut data = self.incoming_data.clone();
+
+        let mut data = data;
+        
         for layer in self.perceptron.iter_mut(){
-            data = layer.calculate_z(&data);
+            layer.calculate_z(&data ,&mut self.buffer);
+
+            std::mem::swap(&mut data, &mut self.buffer);
         }
         return data;
     }
